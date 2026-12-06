@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>SUPERMISHRA</title>
+<style>
+  *{box-sizing:border-box} html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101321;color:#fff;font-family:Georgia,serif;touch-action:none}
+  button{font:inherit;cursor:pointer;border:0}
+  #app{position:relative;width:100%;height:100%;min-height:320px;background:linear-gradient(#11182d,#26385a);overflow:hidden}
+  .screen{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:22px}
+  .screen.active{display:flex}
+  #intro{background:radial-gradient(circle at 50% 35%,#554322,#171522 65%,#090b13)}
+  .hero{width:145px;height:145px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#ffe59a,#b67a18);border:5px solid #fff0b5;box-shadow:0 0 35px #e7ad43;font-size:82px;margin-bottom:16px}
+  .logo{font-family:Georgia,serif;font-weight:900;letter-spacing:2px;font-size:clamp(34px,9vw,62px);color:#f6ca54;text-shadow:0 3px #8b4b08,0 0 20px #ffce62;margin:0 0 28px}
+  .goldBtn,.playBtn,.plainBtn{padding:13px 30px;border-radius:12px;font-weight:bold;letter-spacing:1px}
+  .goldBtn{background:linear-gradient(#ffe28b,#c98b25);color:#281707;box-shadow:0 4px #75470e}
+  #menu{background:linear-gradient(145deg,#18213c,#38284a)}
+  .gear{position:absolute;top:18px;left:18px;font-size:29px;background:#ffffff20;color:white;border-radius:12px;padding:7px 11px}
+  .playBtn{background:linear-gradient(#ff7777,#b9192b);color:white;font-size:30px;text-shadow:0 2px #680d1c;box-shadow:0 5px #680d1c;min-width:190px}
+  .plainBtn{background:#e8d8b1;color:#251b12;margin:8px}
+  .panel{background:#111827eF;border:1px solid #d9b65d;border-radius:18px;padding:25px;width:min(92%,390px);box-shadow:0 12px 35px #0008}
+  .panel h2{color:#f4cb68;margin-top:0}
+  .toggle{display:flex;justify-content:space-between;align-items:center;padding:12px 0;font-size:18px}
+  .toggle button{background:#315e46;color:#fff;border-radius:20px;padding:8px 15px;min-width:70px}
+  .small{font-size:14px;color:#d6cbb2;margin-top:18px}
+  #game{background:#83c9e8;padding:0}
+  #hud{position:absolute;z-index:3;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;align-items:center;pointer-events:none;font-family:Arial,sans-serif;font-weight:bold;text-shadow:0 2px 3px #000}
+  #hud button{pointer-events:auto;background:#101827bb;color:white;border:1px solid #ffffff66;border-radius:9px;padding:8px 11px}
+  canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+  #touch{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;z-index:4;pointer-events:none}
+  .touchGroup{display:flex;gap:12px}
+  .touchBtn{pointer-events:auto;width:64px;height:64px;border-radius:50%;background:#172238aa;border:2px solid #ffffffaa;color:white;font: bold 25px Arial;touch-action:none;user-select:none}
+  #message{position:absolute;inset:0;z-index:5;display:none;align-items:center;justify-content:center;background:#070b16aa;padding:20px}
+  #message .panel{max-width:340px}
+  #credits{background:radial-gradient(circle at 50% 35%,#554322,#171522 65%,#090b13)}
+  #credits .creditCard{width:min(92%,520px);padding:30px 24px;border:1px solid #d9b65d;border-radius:20px;background:#111827eF;box-shadow:0 12px 35px #0008}
+  #credits h1{color:#f6ca54;font-size:clamp(30px,8vw,48px);margin:0 0 22px;text-shadow:0 3px #75470e}
+  #credits p{font-size:clamp(18px,4.5vw,23px);line-height:1.6;color:#f4ead2}
+  @media(min-width:800px){#touch{max-width:850px;margin:auto}.hero{width:165px;height:165px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <section id="intro" class="screen active">
+    <div class="hero" aria-label="SuperMishra character">🧑🏽‍🦱</div>
+    <h1 class="logo">SUPERMISHRA</h1>
+    <button class="goldBtn" id="goBtn">GO</button>
+  </section>
+
+  <section id="menu" class="screen">
+    <button class="gear" id="settingsBtn" aria-label="Settings">⚙</button>
+    <h1 class="logo">SUPERMISHRA</h1>
+    <button class="playBtn" id="playBtn">PLAY</button>
+    <p class="small">50 levels • One big adventure</p><button class="plainBtn" id="secretMenuBtn" style="display:none">✦ SECRET STAGE</button>
+  </section>
+
+  <section id="settings" class="screen">
+    <div class="panel">
+      <h2>SETTINGS</h2>
+      <div class="toggle"><span>Background music</span><button id="musicToggle">ON</button></div>
+      <p class="small">Thank you for playing</p>
+      <button class="plainBtn" id="settingsBack">BACK</button>
+    </div>
+  </section>
+
+  <section id="credits" class="screen">
+    <div class="creditCard">
+      <div class="hero" style="margin:0 auto 18px;width:105px;height:105px;font-size:58px">🧑🏽‍🚀</div>
+      <h1>THANK YOU FOR PLAYING!</h1>
+      <p>Hello, I am Adarsh Kumar Mishra. This game was made by my small team — me and ChatGPT. Hope you like it!</p>
+      <button class="goldBtn" id="creditsMenuBtn">BACK TO MENU</button>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div id="hud"><button id="exitBtn">☰ MENU</button><span id="levelLabel">LEVEL 1 / 50</span><span id="coinLabel">★ 0</span></div>
+    <canvas id="world"></canvas>
+    <div id="touch">
+      <div class="touchGroup">
+        <button class="touchBtn" id="leftBtn">◀</button>
+        <button class="touchBtn" id="rightBtn">▶</button>
+      </div>
+      <div class="touchGroup"><button class="touchBtn" id="jumpBtn">⬆</button><button class="touchBtn" id="attackBtn">✦</button></div>
+    </div>
+    <div id="message"><div class="panel"><h2 id="messageTitle">LEVEL COMPLETE!</h2><p id="messageText">Great job!</p><button class="goldBtn" id="nextBtn">NEXT LEVEL</button><button class="goldBtn" id="creditsBtn" style="display:none">VIEW CREDITS</button><button class="plainBtn" id="secretBtn" style="display:none">ENTER SECRET LEVEL</button><button class="plainBtn" id="retryBtn">RETRY</button><button class="plainBtn" id="gameMenuBtn">MENU</button></div></div>
+  </section>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const screens = ['intro','menu','settings','credits','game'];
+  function show(name){screens.forEach(s=>$(s).classList.toggle('active',s===name));}
+  $('goBtn').onclick=()=>show('menu');
+  $('settingsBtn').onclick=()=>show('settings');
+  $('settingsBack').onclick=()=>show('menu');
+  $('creditsMenuBtn').onclick=()=>show('menu');
+  $('creditsBtn').onclick=()=>{hideMessage();show('credits');};
+
+  // A soft ambient synth pad is generated locally; no audio file or network is needed.
+  let audioCtx=null, musicOn=true, musicNodes=[];
+  function startMusic(){
+    if(!musicOn || musicNodes.length) return;
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==='suspended') audioCtx.resume();
+      [174.61,220,261.63].forEach((freq,i)=>{
+        const osc=audioCtx.createOscillator(), gain=audioCtx.createGain();
+        osc.type='sine';osc.frequency.value=freq;gain.gain.value=[.012,.009,.006][i];
+        osc.connect(gain);gain.connect(audioCtx.destination);osc.start();musicNodes.push({osc,gain});
+      });
+    }catch(e){}
+  }
+  function stopMusic(){musicNodes.forEach(n=>{try{n.osc.stop()}catch(e){}});musicNodes=[];}
+  $('musicToggle').onclick=()=>{musicOn=!musicOn;$('musicToggle').textContent=musicOn?'ON':'OFF';if(musicOn)startMusic();else stopMusic();};
+  document.addEventListener('pointerdown',()=>{if(musicOn)startMusic();},{once:true});
+
+  const canvas=$('world'),ctx=canvas.getContext('2d');
+  let W=0,H=0,raf=0,running=false,level=1,coins=0,camera=0,frame=0;
+  let unlocked=Math.max(1,Number(localStorage.getItem('sm_unlocked')||1));
+  let secretUnlocked=localStorage.getItem('sm_secret')==='yes';
+  let hasSword=localStorage.getItem('sm_sword')==='yes';
+  let secretMode=false,player,platforms=[],hazards=[],gems=[],enemies=[],goal,worldWidth,theme,portal,boss;
+  const keys={left:false,right:false,jump:false,attack:false};
+  let jumpWasDown=false;
+  const themes=[
+    {sky:'#8bd3e8',far:'#6d9e79',ground:'#477443',platform:'#93683f',name:'Indian Village',kind:'village'},
+    {sky:'#8bc9a0',far:'#397d61',ground:'#315c3d',platform:'#7a5838',name:'Ancient Jungle',kind:'jungle'},
+    {sky:'#f2ad70',far:'#a85d4d',ground:'#805039',platform:'#b67a4a',name:'Desert Kingdom',kind:'desert'},
+    {sky:'#a9cbe9',far:'#829bb7',ground:'#536d88',platform:'#a7b7c7',name:'Frost Mountains',kind:'snow'},
+    {sky:'#435c83',far:'#293d63',ground:'#253d59',platform:'#587c92',name:'Storm Islands',kind:'storm'},
+    {sky:'#17294b',far:'#1d5267',ground:'#123b50',platform:'#34718a',name:'Leviathan Abyss',kind:'abyss'}
+  ];
+  function resize(){
+    const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);
+    W=Math.max(1,r.width);H=Math.max(1,r.height);canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  if('ResizeObserver' in window)new ResizeObserver(resize).observe(canvas);
+  window.addEventListener('resize',resize);resize();
+  function rnd(seed){const v=Math.sin(seed*127.1+level*311.7)*43758.5453;return v-Math.floor(v);}
+  function buildLevel(n,isSecret=false){
+    level=n;secretMode=isSecret;coins=0;camera=0;frame=0;
+    theme=isSecret?{sky:'#171d45',far:'#343a72',ground:'#37305e',platform:'#8174ae',name:'Secret Star Temple',kind:'secret'}:(n===50?themes[5]:themes[Math.min(4,Math.floor((n-1)/10))]);
+    platforms=[];hazards=[];gems=[];enemies=[];portal=null;boss=null;
+    if(n===50&&!isSecret){
+      worldWidth=1500;platforms=[{x:0,y:H-75,w:worldWidth,h:100}];
+      for(let i=0;i<8;i++)gems.push({x:180+i*135,y:H-120-(i%2)*35,r:9,taken:false});
+      player={x:55,y:H-125,w:34,h:48,vx:0,vy:0,onGround:false,face:1,anim:0};
+      boss={x:W*.28,y:H-250,w:260,h:230,hp:4,maxHp:4,flash:0,attackTimer:0,defeated:false};
+      $('levelLabel').textContent='LEVEL 50 / 50 • LEVIATHAN ABYSS';
+      $('coinLabel').textContent='★ 0';return;
+    }
+    const count=isSecret?15:13+Math.min(8,Math.floor(n/7));
+    const gapBase=isSecret?108:108+(n%5)*7;worldWidth=1000+count*gapBase;
+    platforms.push({x:0,y:H-65,w:worldWidth,h:100});
+    let x=190;
+    for(let i=0;i<count;i++){
+      const r=rnd(i+1),y=H-125-Math.floor(r*145),w=78+Math.floor(rnd(i+22)*65);
+      platforms.push({x,y,w,h:18});
+      if(i%3===1||(i+n)%5===0)hazards.push({x:x+w+18,y:H-88,w:27+((n+i)%3)*8,h:23});
+      if(i%2===0)gems.push({x:x+w/2,y:y-28,r:9,taken:false});
+      if(i%4===2)enemies.push({x:x+25,y:y-27,w:27,h:27,min:x,max:x+w,dir:1,speed:.78+(n%4)*.16,phase:rnd(i+90)*6});
+      x+=gapBase+Math.floor(rnd(i+50)*45);
+    }
+    if(isSecret){
+      // The glowing sword altar is the goal of the optional secret stage.
+      goal={x:worldWidth-125,y:H-150};
+    }else{
+      goal={x:worldWidth-100,y:H-145};
+      if(n===25&&secretUnlocked===false)portal={x:Math.floor(worldWidth*.55),y:H-150,w:42,h:85};
+    }
+    player={x:35,y:H-130,w:30,h:43,vx:0,vy:0,onGround:false,face:1,anim:0};
+    $('levelLabel').textContent=isSecret?'SECRET LEVEL • STAR TEMPLE':`LEVEL ${n} / 50 • ${theme.name}`;
+    $('coinLabel').textContent='★ 0';
+  }
+  function rectHit(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;}
+  function hideMessage(){$('message').style.display='none';}
+  function showMessage(title,text,nextVisible,secretVisible=false){
+    $('messageTitle').textContent=title;$('messageText').textContent=text;
+    $('nextBtn').style.display=nextVisible?'inline-block':'none';
+    $('creditsBtn').style.display='none';
+    $('secretBtn').style.display=secretVisible?'inline-block':'none';
+    $('message').style.display='flex';running=false;
+  }
+  function startGame(n=unlocked,isSecret=false){
+    show('game');resize();buildLevel(n,isSecret);hideMessage();running=true;cancelAnimationFrame(raf);loop();
+  }
+  function stopGame(){running=false;cancelAnimationFrame(raf);}
+  function resetLevel(){buildLevel(level,secretMode);}
+  function completeLevel(){
+    if(secretMode){hasSword=true;localStorage.setItem('sm_sword','yes');showMessage('ANCIENT SWORD FOUND!','The Starblade is yours. Return to the adventure and face the Leviathan.',false,false);return;}
+    unlocked=Math.min(50,Math.max(unlocked,level+1));localStorage.setItem('sm_unlocked',String(unlocked));
+    if(level===25){secretUnlocked=true;localStorage.setItem('sm_secret','yes');$('secretMenuBtn').style.display='inline-block';showMessage('SECRET PATH DISCOVERED!','A hidden temple has appeared. Find the Starblade before the final battle.',true,true);}
+    else if(level===50){showMessage('YOU DID IT!','The four-headed Leviathan has been defeated. SUPERMISHRA is complete!',false,false);$('creditsBtn').style.display='inline-block';}
+    else showMessage('LEVEL COMPLETE!','Level '+level+' cleared. Level '+(level+1)+' is now unlocked.',true,false);
+  }
+  $('playBtn').onclick=()=>startGame(unlocked);
+  $('secretMenuBtn').onclick=()=>startGame(26,true);
+  if(secretUnlocked)$('secretMenuBtn').style.display='inline-block';
+  $('nextBtn').onclick=()=>{if(!secretMode&&level<50)startGame(level+1);else{stopGame();show('menu');}};
+  $('secretBtn').onclick=()=>startGame(26,true);
+  $('retryBtn').onclick=()=>startGame(level,secretMode);
+  $('exitBtn').onclick=()=>{stopGame();show('menu');};
+  $('gameMenuBtn').onclick=()=>{hideMessage();stopGame();show('menu');};
+  function bindHold(id,key){const el=$(id);const on=e=>{e.preventDefault();keys[key]=true;try{el.setPointerCapture(e.pointerId)}catch(_){}};const off=e=>{e.preventDefault();keys[key]=false;};el.addEventListener('pointerdown',on);['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,off));}
+  bindHold('leftBtn','left');bindHold('rightBtn','right');bindHold('jumpBtn','jump');bindHold('attackBtn','attack');
+  window.addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w','x'].includes(e.key))e.preventDefault();if(e.key==='ArrowLeft'||e.key==='a')keys.left=true;if(e.key==='ArrowRight'||e.key==='d')keys.right=true;if(e.key==='ArrowUp'||e.key===' '||e.key==='w')keys.jump=true;if(e.key==='x')keys.attack=true;});
+  window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.left=false;if(e.key==='ArrowRight'||e.key==='d')keys.right=false;if(e.key==='ArrowUp'||e.key===' '||e.key==='w')keys.jump=false;if(e.key==='x')keys.attack=false;});
+
+  function drawHero(){
+    const p=player,run=Math.abs(p.vx)>.3&&p.onGround,step=run?Math.sin(frame*.22)*5:0,jumpTilt=p.onGround?0:-3;
+    ctx.save();ctx.translate(p.x+p.w/2,p.y);if(p.face<0)ctx.scale(-1,1);
+    // Red scarf trails behind the hero and sways while moving.
+    ctx.fillStyle='#c92837';ctx.beginPath();ctx.moveTo(-8,16);ctx.quadraticCurveTo(-23+Math.sin(frame*.15)*4,20,-27-step,29);ctx.lineTo(-11,25);ctx.fill();
+    // Legs and boots animate while running.
+    ctx.strokeStyle='#172b62';ctx.lineWidth=7;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-6,31);ctx.lineTo(-8+step,40);ctx.moveTo(6,31);ctx.lineTo(8-step,40);ctx.stroke();
+    ctx.fillStyle='#e6b94e';ctx.fillRect(-13+step,38,10,5);ctx.fillRect(4-step,38,10,5);
+    // Blue tunic, gold trim and arms.
+    ctx.fillStyle='#2451a0';ctx.fillRect(-12,15,24,20);ctx.fillStyle='#f0c45d';ctx.fillRect(-12,31,24,3);
+    ctx.strokeStyle='#bd805d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(-10,19);ctx.lineTo(-15,28+step*.3);ctx.moveTo(10,19);ctx.lineTo(15,27-step*.3);ctx.stroke();
+    // Warm brown Indian skin tone, anime-style face and dark hair.
+    ctx.fillStyle='#b8754f';ctx.beginPath();ctx.roundRect(-10,0,20,18,6);ctx.fill();
+    ctx.fillStyle='#171522';ctx.beginPath();ctx.moveTo(-11,5);ctx.lineTo(-10,-3);ctx.lineTo(-3,0);ctx.lineTo(1,-5);ctx.lineTo(5,0);ctx.lineTo(11,-2);ctx.lineTo(10,7);ctx.lineTo(6,4);ctx.lineTo(1,7);ctx.lineTo(-5,4);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#fff';ctx.fillRect(1,8,4,3);ctx.fillStyle='#201b22';ctx.fillRect(3,8,2,3);ctx.fillStyle='#6e382d';ctx.fillRect(2,14,5,1);
+    ctx.restore();
+  }
+  function drawBoss(){
+    const b=boss;if(!b)return;
+    // Huge sea-serpent body and four animated necks/heads.
+    ctx.save();ctx.translate(-camera,0);
+    ctx.fillStyle='#123e56';ctx.beginPath();ctx.ellipse(b.x+135,b.y+160,135,78,0,0,Math.PI*2);ctx.fill();
+    for(let i=0;i<4;i++){
+      const sway=Math.sin(frame*.045+i*1.7)*13, hx=b.x+25+i*70+sway,hy=b.y+35+Math.sin(frame*.06+i)*9;
+      ctx.strokeStyle='#176b79';ctx.lineWidth=24;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(b.x+130,b.y+145);ctx.quadraticCurveTo(hx-10,b.y+65,hx,hy+15);ctx.stroke();
+      ctx.fillStyle=['#2d9a91','#3286a5','#4c8e78','#4774a9'][i];ctx.beginPath();ctx.ellipse(hx,hy,28,20,0,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#e9f3d2';ctx.fillRect(hx-12,hy-3,6,6);ctx.fillRect(hx+7,hy-3,6,6);ctx.fillStyle='#102331';ctx.fillRect(hx-10,hy-2,3,4);ctx.fillRect(hx+9,hy-2,3,4);
+      ctx.fillStyle='#b4e7e5';ctx.beginPath();ctx.moveTo(hx-10,hy+15);ctx.lineTo(hx,hy+24);ctx.lineTo(hx+12,hy+15);ctx.fill();
+    }
+    ctx.restore();
+    ctx.fillStyle='#14243a';ctx.fillRect(W*.28,54,W*.44,10);ctx.fillStyle='#e7c45d';ctx.fillRect(W*.28,54,W*.44*(b.hp/b.maxHp),10);
+    ctx.fillStyle='#fff';ctx.font='bold 13px Arial';ctx.textAlign='center';ctx.fillText('LEVIATHAN  •  FOUR HEADS',W*.5,47);if(!hasSword){ctx.font='bold 12px Arial';ctx.fillStyle='#ffe08a';ctx.fillText('Find the Starblade in the Secret Stage',W*.5,82);}
+  }
+  function draw(){
+    ctx.fillStyle=theme.sky;ctx.fillRect(0,0,W,H);
+    // cinematic parallax silhouettes, stars and environment-specific scenery
+    ctx.fillStyle=theme.far;
+    for(let i=0;i<8;i++){const x=((i*190-camera*.22)%(W+240))-110;ctx.beginPath();ctx.arc(x,H-55,105+(i%3)*24,Math.PI,0);ctx.fill();}
+    for(let i=0;i<18;i++){let x=((i*113-camera*.12)%(W+80)+W+80)%(W+80)-40;ctx.fillStyle=theme.kind==='abyss'?'#9de8f055':'#ffffff55';ctx.beginPath();ctx.arc(x,35+(i*37)%Math.max(100,H*.48),1.5+(i%3),0,Math.PI*2);ctx.fill();}
+    if(theme.kind==='village'){ctx.fillStyle='#c77a45';for(let i=0;i<5;i++){let x=((i*220-camera*.18)%(W+180))-80;ctx.fillRect(x,H-155,55,55);ctx.beginPath();ctx.moveTo(x-8,H-155);ctx.lineTo(x+27,H-185);ctx.lineTo(x+63,H-155);ctx.fill();}}
+    if(theme.kind==='jungle'){for(let i=0;i<9;i++){let x=((i*105-camera*.2)%(W+100))-40;ctx.fillStyle='#245b48';ctx.fillRect(x,H-230,12,180);ctx.beginPath();ctx.arc(x+6,H-230,45,0,Math.PI*2);ctx.fill();}}
+    if(theme.kind==='desert'){ctx.fillStyle='#f4d18b77';for(let i=0;i<4;i++){let x=((i*230-camera*.15)%(W+220))-80;ctx.beginPath();ctx.moveTo(x,H-65);ctx.lineTo(x+100,H-190);ctx.lineTo(x+210,H-65);ctx.fill();}}
+    if(theme.kind==='snow'){ctx.fillStyle='#e9f4ff';for(let i=0;i<5;i++){let x=((i*190-camera*.2)%(W+190))-60;ctx.beginPath();ctx.moveTo(x,H-65);ctx.lineTo(x+80,H-230);ctx.lineTo(x+160,H-65);ctx.fill();}}
+    if(theme.kind==='storm'||theme.kind==='abyss'){ctx.strokeStyle='#d2e8ff44';ctx.lineWidth=2;for(let i=0;i<9;i++){let x=((i*97+frame*2)%(W+40))-20;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x-25,H*.6);ctx.stroke();}}
+    ctx.save();ctx.translate(-camera,0);
+    platforms.forEach((p,i)=>{ctx.fillStyle=i===0?theme.ground:theme.platform;ctx.fillRect(p.x,p.y,p.w,p.h);ctx.fillStyle='#ffffff35';ctx.fillRect(p.x,p.y,p.w,4);if(i===0&&theme.kind==='village'){ctx.fillStyle='#315d35';for(let x=p.x;x<p.x+p.w;x+=42)ctx.fillRect(x,p.y+9,18,5);}});
+    hazards.forEach(h=>{ctx.fillStyle='#b52e42';ctx.beginPath();ctx.moveTo(h.x,h.y+h.h);ctx.lineTo(h.x+h.w/2,h.y);ctx.lineTo(h.x+h.w,h.y+h.h);ctx.fill();});
+    gems.forEach(g=>{if(g.taken)return;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(frame*.035);ctx.fillStyle='#ffdc4d';ctx.beginPath();ctx.moveTo(0,-g.r);ctx.lineTo(g.r,0);ctx.lineTo(0,g.r);ctx.lineTo(-g.r,0);ctx.fill();ctx.strokeStyle='#fff3a6';ctx.stroke();ctx.restore();});
+    enemies.forEach(e=>{ctx.fillStyle='#713c8e';ctx.beginPath();ctx.roundRect(e.x,e.y+Math.sin(frame*.12+e.phase)*2,e.w,e.h,8);ctx.fill();ctx.fillStyle='white';ctx.fillRect(e.x+5,e.y+7,5,6);ctx.fillRect(e.x+17,e.y+7,5,6);});
+    if(portal){ctx.strokeStyle='#a98bff';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(portal.x+20,portal.y+43,22,42,0,0,Math.PI*2);ctx.stroke();ctx.fillStyle='#9c76ff55';ctx.fill();ctx.fillStyle='white';ctx.font='12px Arial';ctx.fillText('SECRET',portal.x-4,portal.y-10);}
+    if(goal){ctx.fillStyle='#493b2b';ctx.fillRect(goal.x,goal.y,6,85);if(secretMode){ctx.fillStyle='#f7d86b';ctx.beginPath();ctx.moveTo(goal.x+3,goal.y+2);ctx.lineTo(goal.x+18,goal.y+35);ctx.lineTo(goal.x+3,goal.y+28);ctx.lineTo(goal.x-12,goal.y+35);ctx.fill();}else{ctx.fillStyle='#ffdb54';ctx.beginPath();ctx.moveTo(goal.x+6,goal.y);ctx.lineTo(goal.x+52,goal.y+15);ctx.lineTo(goal.x+6,goal.y+30);ctx.fill();}}
+    drawHero();ctx.restore();
+    if(boss)drawBoss();
+  }
+  function update(){
+    frame++;
+    if(boss){
+      $('attackBtn').style.display='block';
+      const b=boss;
+      if(keys.left)player.vx=Math.max(-5.8,player.vx-.85);else if(keys.right)player.vx=Math.min(5.8,player.vx+.85);else player.vx*=.82;
+      const jumpPressed=keys.jump&&!jumpWasDown;jumpWasDown=keys.jump;
+      if(jumpPressed&&player.onGround){player.vy=-12;player.onGround=false;}
+      player.vy=Math.min(13,player.vy+.62);player.x=Math.max(0,Math.min(W-60,player.x+player.vx));player.y+=player.vy;
+      if(player.y+player.h>=H-75){player.y=H-75-player.h;player.vy=0;player.onGround=true;}else player.onGround=false;
+      b.attackTimer=Math.max(0,b.attackTimer-1);b.flash=Math.max(0,b.flash-1);
+      if(keys.attack&&b.attackTimer===0){b.attackTimer=30;if(!hasSword){showMessage('THE LEVIATHAN IS TOO POWERFUL!','Find the hidden Starblade in the Secret Stage, then return to Level 50.',false,false);return;}if(player.x>W*.25&&player.x<W*.78){b.hp--;b.flash=14;if(b.hp<=0){b.defeated=true;completeLevel();}}}
+      $('attackBtn').style.display='block';return;
+    }
+    $('attackBtn').style.display='none';
+    const accel=.88,max=6.4;
+    if(keys.left){player.vx=Math.max(-max,player.vx-accel);player.face=-1;}else if(keys.right){player.vx=Math.min(max,player.vx+accel);player.face=1;}else player.vx*=.78;
+    const jumpPressed=keys.jump&&!jumpWasDown;jumpWasDown=keys.jump;
+    if(jumpPressed&&player.onGround){player.vy=-12.2;player.onGround=false;}
+    player.vy=Math.min(14,player.vy+.62);const oldY=player.y;player.x=Math.max(0,Math.min(worldWidth-player.w,player.x+player.vx));player.y+=player.vy;player.onGround=false;player.anim++;
+    platforms.forEach(p=>{if(player.x+player.w>p.x&&player.x<p.x+p.w&&oldY+player.h<=p.y+5&&player.y+player.h>=p.y&&player.vy>=0){player.y=p.y-player.h;player.vy=0;player.onGround=true;}});
+    for(const h of hazards){if(rectHit(player,h)){resetLevel();return;}}
+    enemies.forEach(e=>{e.x+=e.dir*e.speed;if(e.x<e.min||e.x+e.w>e.max)e.dir*=-1;if(rectHit(player,e)){if(player.vy>1&&oldY+player.h<=e.y+10){player.vy=-8;e.x=e.max+100;}else resetLevel();}});
+    gems.forEach(g=>{if(!g.taken&&Math.abs(player.x+15-g.x)<22&&Math.abs(player.y+20-g.y)<25){g.taken=true;coins++;$('coinLabel').textContent='★ '+coins;}});
+    if(portal&&rectHit(player,portal)){secretUnlocked=true;localStorage.setItem('sm_secret','yes');showMessage('HIDDEN TEMPLE FOUND!','Enter the secret stage to claim the Starblade.',false,true);return;}
+    if(player.y>H+100){resetLevel();return;}
+    if(goal&&rectHit(player,{x:goal.x-12,y:goal.y,w:42,h:100}))completeLevel();
+    camera=Math.max(0,Math.min(worldWidth-W,player.x-W*.35));
+  }
+  function loop(){if(!running)return;update();draw();raf=requestAnimationFrame(loop);}
+  $('retryBtn').onclick=()=>startGame(level,secretMode);
+  // Release held controls if the browser loses focus, preventing stuck movement.
+  window.addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);jumpWasDown=false;});
+  // Touch attack is only visible during the final boss encounter.
+  $('attackBtn').style.display='none';
+  // Expose secret-stage access from the menu after discovering it.
+  $('playBtn').textContent='PLAY';
+})();
+</script>
+</body>
+</html>
